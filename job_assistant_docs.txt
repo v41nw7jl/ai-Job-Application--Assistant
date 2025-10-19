@@ -1,0 +1,555 @@
+# Job Application Assistant - Project Documentation
+
+## 📋 Project Overview
+
+**Name**: Job Application Assistant  
+**Purpose**: AI-powered platform to help job seekers optimize their application materials and prepare for interviews  
+**Tech Stack**: HTML + Tailwind CSS + FastAPI + Python + Groq AI
+
+---
+
+## 🎯 Features & Roadmap
+
+### Phase 1 - MVP (Weeks 1-2)
+1. **Job Description Analyzer**
+   - Extract key requirements, skills, qualifications
+   - Identify must-have vs nice-to-have skills
+   - Determine seniority level and role type
+
+2. **Resume Tailor**
+   - Upload existing resume (PDF/DOCX)
+   - AI rewrites bullet points to match job description
+   - Optimize keywords for ATS
+   - Generate downloadable tailored resume
+
+3. **Cover Letter Generator**
+   - Use job description + resume data
+   - Generate personalized cover letter
+   - Multiple tone options (formal, enthusiastic, concise)
+
+4. **Interview Questions Generator**
+   - Generate role-specific technical questions
+   - Create behavioral interview questions
+   - Company culture fit questions
+
+### Phase 2 - Enhanced Features (Weeks 3-4)
+5. **Mock Interview Practice**
+   - AI interviewer asks questions
+   - User responds (text-based initially)
+   - AI provides feedback on answers
+   - Score answers on clarity, relevance, depth
+
+6. **ATS Score Checker**
+   - Analyze resume against ATS requirements
+   - Keyword match percentage
+   - Formatting recommendations
+
+7. **Skills Gap Analysis**
+   - Compare user skills vs job requirements
+   - Identify missing skills
+   - Suggest learning resources (courses, books)
+
+### Phase 3 - Advanced Features (Week 5+)
+8. **Application Tracker**
+   - Track multiple applications
+   - Status updates (applied, interview, rejected, offer)
+   - Reminders for follow-ups
+
+9. **Company Research Assistant**
+   - Generate company research summary
+   - Recent news and developments
+   - Interview talking points
+
+10. **STAR Method Story Generator**
+    - Convert experiences into STAR format
+    - Store reusable stories for interviews
+
+---
+
+## 🏗️ System Architecture
+
+### Directory Structure
+```
+job-application-assistant/
+│
+├── frontend/
+│   ├── index.html
+│   ├── css/
+│   │   └── styles.css (Tailwind build output)
+│   ├── js/
+│   │   ├── app.js (main application logic)
+│   │   ├── api.js (API calls)
+│   │   └── utils.js (helper functions)
+│   └── assets/
+│       └── images/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py (FastAPI app)
+│   │   ├── config.py (settings, environment)
+│   │   ├── database.py (SQLite/PostgreSQL setup)
+│   │   │
+│   │   ├── models/
+│   │   │   ├── __init__.py
+│   │   │   ├── user.py
+│   │   │   ├── job.py
+│   │   │   ├── resume.py
+│   │   │   └── application.py
+│   │   │
+│   │   ├── schemas/
+│   │   │   ├── __init__.py
+│   │   │   ├── job_schema.py
+│   │   │   ├── resume_schema.py
+│   │   │   └── interview_schema.py
+│   │   │
+│   │   ├── routers/
+│   │   │   ├── __init__.py
+│   │   │   ├── job_analysis.py
+│   │   │   ├── resume.py
+│   │   │   ├── cover_letter.py
+│   │   │   ├── interview.py
+│   │   │   └── tracker.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── __init__.py
+│   │   │   ├── ai_service.py (Groq integration)
+│   │   │   ├── document_service.py (PDF/DOCX processing)
+│   │   │   ├── ats_service.py
+│   │   │   └── parser_service.py
+│   │   │
+│   │   └── utils/
+│   │       ├── __init__.py
+│   │       ├── text_processing.py
+│   │       └── validators.py
+│   │
+│   ├── tests/
+│   │   ├── test_job_analysis.py
+│   │   ├── test_resume.py
+│   │   └── test_ai_service.py
+│   │
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── README.md
+│
+├── docs/
+│   ├── API.md
+│   ├── DEPLOYMENT.md
+│   └── USER_GUIDE.md
+│
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 🔌 API Endpoints Design
+
+### 1. Job Analysis
+```
+POST /api/v1/jobs/analyze
+Request: { "job_description": "string" }
+Response: {
+  "job_id": "uuid",
+  "title": "string",
+  "company": "string",
+  "required_skills": ["skill1", "skill2"],
+  "preferred_skills": ["skill3"],
+  "experience_level": "string",
+  "key_responsibilities": ["resp1", "resp2"],
+  "qualifications": ["qual1", "qual2"]
+}
+```
+
+### 2. Resume Management
+```
+POST /api/v1/resumes/upload
+Request: FormData (file: PDF/DOCX)
+Response: {
+  "resume_id": "uuid",
+  "parsed_data": { ... },
+  "extracted_skills": ["skill1", "skill2"]
+}
+
+POST /api/v1/resumes/tailor
+Request: {
+  "resume_id": "uuid",
+  "job_id": "uuid"
+}
+Response: {
+  "tailored_resume": {
+    "summary": "string",
+    "experience": [ ... ],
+    "skills": [ ... ]
+  },
+  "match_score": 85,
+  "suggestions": ["suggestion1", "suggestion2"]
+}
+
+GET /api/v1/resumes/{resume_id}/download
+Response: PDF/DOCX file
+```
+
+### 3. Cover Letter
+```
+POST /api/v1/cover-letters/generate
+Request: {
+  "resume_id": "uuid",
+  "job_id": "uuid",
+  "tone": "professional|enthusiastic|concise",
+  "additional_info": "string (optional)"
+}
+Response: {
+  "cover_letter": "string",
+  "word_count": 300
+}
+```
+
+### 4. Interview Preparation
+```
+POST /api/v1/interviews/questions
+Request: {
+  "job_id": "uuid",
+  "question_types": ["technical", "behavioral", "cultural"]
+}
+Response: {
+  "questions": [
+    {
+      "type": "technical",
+      "question": "string",
+      "difficulty": "medium"
+    }
+  ]
+}
+
+POST /api/v1/interviews/mock/start
+Request: { "job_id": "uuid" }
+Response: {
+  "session_id": "uuid",
+  "first_question": "string"
+}
+
+POST /api/v1/interviews/mock/answer
+Request: {
+  "session_id": "uuid",
+  "question_id": "uuid",
+  "answer": "string"
+}
+Response: {
+  "feedback": "string",
+  "score": 7.5,
+  "improvements": ["point1", "point2"],
+  "next_question": "string"
+}
+```
+
+### 5. ATS Checker
+```
+POST /api/v1/ats/check
+Request: {
+  "resume_id": "uuid",
+  "job_id": "uuid"
+}
+Response: {
+  "ats_score": 78,
+  "keyword_matches": 15,
+  "total_keywords": 20,
+  "missing_keywords": ["keyword1", "keyword2"],
+  "formatting_issues": ["issue1"],
+  "recommendations": ["rec1", "rec2"]
+}
+```
+
+### 6. Skills Gap Analysis
+```
+POST /api/v1/skills/gap-analysis
+Request: {
+  "resume_id": "uuid",
+  "job_id": "uuid"
+}
+Response: {
+  "matched_skills": ["skill1", "skill2"],
+  "missing_skills": ["skill3", "skill4"],
+  "learning_resources": [
+    {
+      "skill": "skill3",
+      "resources": [
+        {
+          "type": "course",
+          "title": "string",
+          "url": "string",
+          "platform": "Coursera"
+        }
+      ]
+    }
+  ]
+}
+```
+
+---
+
+## 🗄️ Database Schema
+
+### SQLite (Development) / PostgreSQL (Production)
+
+```sql
+-- Users Table
+CREATE TABLE users (
+    id UUID PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    name VARCHAR(255),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Jobs Table
+CREATE TABLE jobs (
+    id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(id),
+    title VARCHAR(255),
+    company VARCHAR(255),
+    description TEXT,
+    analyzed_data JSONB,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Resumes Table
+CREATE TABLE resumes (
+    id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(id),
+    original_filename VARCHAR(255),
+    file_path VARCHAR(500),
+    parsed_data JSONB,
+    is_master BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tailored Resumes Table
+CREATE TABLE tailored_resumes (
+    id UUID PRIMARY KEY,
+    resume_id UUID REFERENCES resumes(id),
+    job_id UUID REFERENCES jobs(id),
+    tailored_content JSONB,
+    match_score INTEGER,
+    file_path VARCHAR(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Cover Letters Table
+CREATE TABLE cover_letters (
+    id UUID PRIMARY KEY,
+    resume_id UUID REFERENCES resumes(id),
+    job_id UUID REFERENCES jobs(id),
+    content TEXT,
+    tone VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Applications Tracker Table
+CREATE TABLE applications (
+    id UUID PRIMARY KEY,
+    user_id UUID REFERENCES users(id),
+    job_id UUID REFERENCES jobs(id),
+    resume_id UUID REFERENCES tailored_resumes(id),
+    status VARCHAR(50), -- applied, interview, rejected, offer
+    applied_date DATE,
+    interview_date DATE,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Interview Sessions Table
+CREATE TABLE interview_sessions (
+    id UUID PRIMARY KEY,
+    job_id UUID REFERENCES jobs(id),
+    user_id UUID REFERENCES users(id),
+    questions JSONB,
+    answers JSONB,
+    overall_score FLOAT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+---
+
+## 🤖 AI Service Integration (Groq)
+
+### AI Service Configuration
+```python
+# app/services/ai_service.py
+
+from groq import Groq
+from app.config import settings
+
+class AIService:
+    def __init__(self):
+        self.client = Groq(api_key=settings.GROQ_API_KEY)
+        self.model = "mixtral-8x7b-32768"  # or "llama2-70b-4096"
+    
+    def analyze_job_description(self, job_description: str):
+        """Extract structured data from job description"""
+        pass
+    
+    def tailor_resume(self, resume_data: dict, job_data: dict):
+        """Generate tailored resume content"""
+        pass
+    
+    def generate_cover_letter(self, resume_data: dict, job_data: dict, tone: str):
+        """Generate personalized cover letter"""
+        pass
+    
+    def generate_interview_questions(self, job_data: dict, question_types: list):
+        """Generate relevant interview questions"""
+        pass
+    
+    def evaluate_interview_answer(self, question: str, answer: str, job_context: dict):
+        """Provide feedback on interview answer"""
+        pass
+```
+
+### Prompt Templates
+Each AI function will use carefully crafted prompts to ensure consistent, high-quality outputs.
+
+---
+
+## 📦 Dependencies (requirements.txt)
+
+```txt
+# FastAPI & Server
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+python-multipart==0.0.6
+
+# Database
+sqlalchemy==2.0.23
+alembic==1.12.1
+psycopg2-binary==2.9.9  # PostgreSQL (production)
+
+# AI Integration
+groq==0.4.1
+
+# Document Processing
+pypdf2==3.0.1
+python-docx==1.1.0
+pdfplumber==0.10.3
+
+# Data Validation
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Utilities
+python-dotenv==1.0.0
+httpx==0.25.2
+
+# Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+
+# CORS
+fastapi-cors==0.0.6
+```
+
+---
+
+## 🔐 Environment Variables (.env.example)
+
+```env
+# Application
+APP_NAME=Job Application Assistant
+DEBUG=True
+API_VERSION=v1
+
+# Database
+DATABASE_URL=sqlite:///./job_assistant.db
+# DATABASE_URL=postgresql://user:password@localhost/job_assistant
+
+# AI Service
+GROQ_API_KEY=your_groq_api_key_here
+
+# File Storage
+UPLOAD_DIR=./uploads
+MAX_FILE_SIZE=10485760  # 10MB
+
+# CORS
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8000
+
+# Security (for future auth)
+SECRET_KEY=your-secret-key-here
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+```
+
+---
+
+## 🚀 Deployment Strategy
+
+### Development
+```bash
+# Backend
+cd backend
+uvicorn app.main:app --reload --port 8000
+
+# Frontend
+cd frontend
+python -m http.server 3000
+# Or use Live Server in VS Code
+```
+
+### Production Options
+
+**Option 1: Render (Recommended)**
+- Backend: Render Web Service (Free tier)
+- Frontend: Render Static Site (Free tier)
+- Database: Render PostgreSQL (Free tier)
+
+**Option 2: Railway**
+- Full stack deployment
+- Automatic GitHub deployments
+
+**Option 3: fly.io**
+- Great performance
+- Easy Docker deployment
+
+---
+
+## 📝 Next Steps
+
+1. **Setup Project Structure**
+   - Create directory structure
+   - Initialize git repository
+   - Setup virtual environment
+
+2. **Backend Development**
+   - Setup FastAPI application
+   - Configure database
+   - Implement AI service integration
+   - Build API endpoints (Phase 1)
+
+3. **Frontend Development**
+   - Create HTML templates
+   - Setup Tailwind CSS
+   - Implement API integration
+   - Build user interface
+
+4. **Testing**
+   - Unit tests for services
+   - API endpoint testing
+   - Integration testing
+
+5. **Deployment**
+   - Setup production environment
+   - Deploy backend & frontend
+   - Configure domain (optional)
+
+---
+
+## 📚 Additional Resources
+
+- FastAPI Docs: https://fastapi.tiangolo.com
+- Groq API Docs: https://console.groq.com/docs
+- Tailwind CSS: https://tailwindcss.com/docs
+- SQLAlchemy: https://docs.sqlalchemy.org
+
+---
+
+**Ready to start coding? Let's begin with Phase 1 implementation!**
